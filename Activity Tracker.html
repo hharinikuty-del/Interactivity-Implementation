@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Activity Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            width: 320px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 15px;
+        }
+
+        .task {
+            text-align: left;
+            margin: 10px 0;
+            padding: 8px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .task:hover {
+            background: #f0f0f0;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        #progress {
+            margin-top: 15px;
+            font-weight: bold;
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>My Tasks</h1>
+
+    <div id="taskList"></div>
+
+    <p id="progress">0 / 0 Completed</p>
+</div>
+
+<script>
+    // 🔹 Load from localStorage or default
+    let activities = JSON.parse(localStorage.getItem("tasks")) || [
+        { name: "Study", completed: false },
+        { name: "Exercise", completed: false },
+        { name: "Coding Practice", completed: false }
+    ];
+
+    // 🔹 Display tasks
+    function displayTasks() {
+        let taskList = document.getElementById("taskList");
+        taskList.innerHTML = "";
+
+        activities.forEach((task, index) => {
+            let div = document.createElement("div");
+            div.className = "task";
+
+            if (task.completed) {
+                div.classList.add("completed");
+            }
+
+            div.innerHTML = `
+                <input type="checkbox" ${task.completed ? "checked" : ""} 
+                onchange="updateTask(${index})">
+                ${task.name}
+            `;
+
+            taskList.appendChild(div);
+        });
+
+        updateProgress();
+    }
+
+    // 🔹 Update task status
+    function updateTask(index) {
+        activities[index].completed = !activities[index].completed;
+
+        // Save to localStorage
+        localStorage.setItem("tasks", JSON.stringify(activities));
+
+        displayTasks();
+    }
+
+    // 🔹 Update progress
+    function updateProgress() {
+        let completedCount = activities.filter(t => t.completed).length;
+        let total = activities.length;
+
+        document.getElementById("progress").innerText =
+            completedCount + " / " + total + " Completed";
+    }
+
+    // 🔹 Initial load
+    displayTasks();
+</script>
+
+</body>
+</html>
